@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>The Antique 10 Rooms: 국악 미스터리</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: #171412; font-family: 'Malgun Gothic', sans-serif; color: #e3dccb; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; user-select: none; }
+        #room-wrapper { position: relative; width: 800px; height: 500px; border: 12px solid #14110f; box-shadow: 0 20px 50px rgba(0,0,0,0.5); overflow: hidden; background: #000; }
+        #bg-canvas { position: absolute; top: 0; left: 0; width: 800px; height: 500px; }
+        #room-objects-zone { position: absolute; top: 0; left: 0; width: 800px; height: 500px; }
+        .hidden-item { position: absolute; cursor: pointer; font-size: 50px; z-index: 10; transition: transform 0.2s; }
+        .hidden-item:hover { transform: scale(1.1); }
+        #quizModal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+        .modal-content { background: #ebdcb9; color: #2e2214; padding: 30px; border-radius: 8px; width: 400px; text-align: center; }
+        button { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #6e502d; background: #d2b48c; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>The Antique 10 Rooms</h1>
+<div id="room-wrapper">
+    <canvas id="bg-canvas" width="800" height="500"></canvas>
+    <div id="room-objects-zone"></div>
+</div>
+
+<div id="quizModal">
+    <div class="modal-content">
+        <h2 id="q-title">퀴즈</h2>
+        <p id="q-text"></p>
+        <div id="q-btns"></div>
+    </div>
+</div>
+
+<script>
+    const rooms = [
+        { name: "1. 학자의 서재", color: "#3b3f33", item: {x:350, y:200, icon:"🎻"}, q: "해금은 몇 개의 줄로 연주할까요?", opt: ["2개", "12개"], ans: 0 },
+        { name: "2. 귀족의 옷장", color: "#4d3826", item: {x:350, y:200, icon:"🎋"}, q: "단소의 재료는 무엇일까요?", opt: ["대나무", "플라스틱"], ans: 0 },
+        { name: "3. 낡은 주방", color: "#473c35", item: {x:350, y:200, icon:"🥣"}, q: "징의 재료는 무엇일까요?", opt: ["놋쇠", "나무"], ans: 0 },
+        { name: "4. 대청마루", color: "#453423", item: {x:350, y:200, icon:"🪕"}, q: "가야금의 줄은 몇 개일까요?", opt: ["12개", "6개"], ans: 0 },
+        { name: "5. 악기 공방", color: "#3d3228", item: {x:350, y:200, icon:"💎"}, q: "편경을 만드는 재료는?", opt: ["돌", "금속"], ans: 0 },
+        { name: "6. 대취타 대기실", color: "#594d2d", item: {x:350, y:200, icon:"🎺"}, q: "태평소는 무슨 악기인가요?", opt: ["관악기", "현악기"], ans: 0 },
+        { name: "7. 사물놀이 마당", color: "#2e3b3c", item: {x:350, y:200, icon:"🥁"}, q: "사물놀이의 악기 개수는?", opt: ["4개", "10개"], ans: 0 },
+        { name: "8. 종묘 제례실", color: "#4a2c2a", item: {x:350, y:200, icon:"🔔"}, q: "종묘제례악은 유네스코 문화유산인가요?", opt: ["예", "아니오"], ans: 0 },
+        { name: "9. 민요 주막", color: "#4f412f", item: {x:350, y:200, icon:"🍶"}, q: "아리랑의 대표적인 장단은?", opt: ["세마치", "휘모리"], ans: 0 },
+        { name: "10. 환상의 무대", color: "#241f26", item: {x:350, y:200, icon:"🎭"}, q: "탈춤에 사용하는 도구는?", opt: ["탈", "피아노"], ans: 0 }
+    ];
+
+    let currentRoom = 0;
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    const zone = document.getElementById("room-objects-zone");
+    const modal = document.getElementById("quizModal");
+
+    function loadRoom(idx) {
+        // 배경 드로잉
+        ctx.fillStyle = rooms[idx].color;
+        ctx.fillRect(0, 0, 800, 500);
+        
+        zone.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = "hidden-item";
+        div.innerText = rooms[idx].item.icon;
+        div.style.left = rooms[idx].item.x + "px";
+        div.style.top = rooms[idx].item.y + "px";
+        div.onclick = () => showQuiz(idx);
+        zone.appendChild(div);
+    }
+
+    function showQuiz(idx) {
+        modal.style.display = "flex";
+        document.getElementById("q-title").innerText = rooms[idx].name;
+        document.getElementById("q-text").innerText = rooms[idx].q;
+        const btnContainer = document.getElementById("q-btns");
+        btnContainer.innerHTML = "";
+        
+        rooms[idx].opt.forEach((o, i) => {
+            const b = document.createElement("button");
+            b.innerText = o;
+            b.onclick = () => {
+                if(i === rooms[idx].ans) {
+                    modal.style.display = "none";
+                    currentRoom++;
+                    if(currentRoom < 10) loadRoom(currentRoom);
+                    else alert("축하합니다! 10개의 방을 모두 탈출했습니다.");
+                } else alert("오답입니다!");
+            };
+            btnContainer.appendChild(b);
+        });
+    }
+
+    loadRoom(0);
+</script>
+</body>
+</html>
